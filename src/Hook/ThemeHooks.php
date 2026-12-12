@@ -10,6 +10,7 @@ use Drupal\Core\Breadcrumb\ChainBreadcrumbBuilderInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Controller\TitleResolverInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Entity\FieldableEntityInterface;
 use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Extension\ThemeExtensionList;
@@ -21,7 +22,6 @@ use Drupal\Core\Menu\MenuTreeParameters;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\beeswax\RenderCallbacks;
 use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\node\NodeInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -66,7 +66,7 @@ final class ThemeHooks {
   private static ?string $appRoot = NULL;
 
   /**
-   * Canvas template lookups already made this request, by bundle.
+   * Canvas template lookups already made this request, by "entity_type:bundle".
    *
    * @var array<string, bool>
    */
@@ -123,7 +123,7 @@ final class ThemeHooks {
    * Implements hook_form_FORM_ID_alter().
    */
   #[Hook('form_system_theme_settings_alter')]
-  public function themeSettingsFormAlter(array &$form): void {
+  public function themeSettingsFormAlter(array &$form, FormStateInterface $form_state): void {
     $form['scheme'] = [
       '#type' => 'radios',
       '#title' => $this->t('Color scheme'),
@@ -270,10 +270,11 @@ final class ThemeHooks {
     if ($route_name === 'entity.canvas_page.canonical' || str_starts_with($this->routeMatch->getRouteObject()?->getPath() ?? '', '/canvas/')) {
       $variables['rendered_by_canvas'] = TRUE;
     }
-    elseif ($route_name === 'entity.node.canonical' && $this->moduleHandler->moduleExists('canvas')) {
-      $node = $this->routeMatch->getParameter('node');
+    elseif ($this->moduleHandler->moduleExists('canvas') && preg_match('/^entity\.([^.]+)\.canonical$/', (string) $route_name, $matches)) {
+      // Any entity type can be rendered by a content template, not only nodes.
+      $entity = $this->routeMatch->getParameter($matches[1]);
       $storage = $this->entityTypeManager->getStorage('content_template');
-      $variables['rendered_by_canvas'] = $node instanceof NodeInterface && $this->hasCanvasTemplate($node->getType());
+      $variables['rendered_by_canvas'] = $entity instanceof FieldableEntityInterface && $this->hasCanvasTemplate($entity->getEntityTypeId(), $entity->bundle());
       // The answer changes when a content template is added, changed or
       // removed.
       $metadata->addCacheTags($storage->getEntityType()->getListCacheTags());
@@ -289,13 +290,21 @@ final class ThemeHooks {
    * Whether an enabled full-view Canvas content template exists for a bundle.
    *
    * Memoised for the request, so a page that asks twice runs one query.
+   *
+   * @param string $entity_type_id
+   *   The entity type ID, for example 'node' or 'user'.
+   * @param string $bundle
+   *   The bundle.
+   *
+   * @return bool
+   *   TRUE if an enabled full-view content template exists.
    */
-  private function hasCanvasTemplate(string $bundle): bool {
-    return $this->canvasTemplates[$bundle] ??= (bool) $this->entityTypeManager->getStorage('content_template')
+  private function hasCanvasTemplate(string $entity_type_id, string $bundle): bool {
+    return $this->canvasTemplates["$entity_type_id:$bundle"] ??= (bool) $this->entityTypeManager->getStorage('content_template')
       ->getQuery()
       ->accessCheck(FALSE)
       ->count()
-      ->condition('content_entity_type_id', 'node')
+      ->condition('content_entity_type_id', $entity_type_id)
       ->condition('content_entity_type_bundle', $bundle)
       ->condition('content_entity_type_view_mode', 'full')
       ->condition('status', TRUE)
