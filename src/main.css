@@ -28,6 +28,7 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-ring: var(--ring);
 
   /* Status colours and control borders (--bw-*): use these, not a Tailwind
      palette colour, so the page follows dark mode (ADR-0001). */

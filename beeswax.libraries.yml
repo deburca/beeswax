@@ -1,5 +1,4 @@
 global:
-  version: VERSION
   css:
     theme:
       src/fonts.css:
@@ -31,13 +30,11 @@ global:
 # mode. Attached from html.html.twig only when the scheme setting is "auto";
 # in the header so it runs before the page paints.
 scheme-auto:
-  version: VERSION
   header: true
   js:
     lib/scheme-auto.js: {}
 
 messages:
-  version: VERSION
   js:
     lib/messages.js: {}
   dependencies:
@@ -58,7 +55,6 @@ motion:
 # entity add/edit form renders. Tom Select v2.4.3, Apache-2.0, vendored
 # under lib/vendor/tom-select/.
 hivelog-select:
-  version: VERSION
   css:
     theme:
       lib/vendor/tom-select/tom-select.min.css: { minified: true, weight: -10 }
