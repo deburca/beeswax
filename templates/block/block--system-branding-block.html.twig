@@ -19,7 +19,7 @@
   {# The logo is decorative beside the site name; on its own it names the link. #}
   {% set site_logo_alt = site_name ? '' : 'Home'|t %}
 
-  <a href="{{ home_url|default('/') }}" class="inline-flex items-center gap-3" rel="home">
+  <a href="{{ path('<front>') }}" class="inline-flex items-center gap-3" rel="home">
     {% block branding %}
       {% if site_logo %}
         <div class="branding h-10 w-10 shrink-0">
