@@ -7,6 +7,7 @@ namespace Drupal\Tests\beeswax\Kernel;
 use Drupal\beeswax\Hook\ThemeHooks;
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\Tests\beeswax\Traits\BeeswaxTestTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -17,10 +18,12 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[RunTestsInSeparateProcesses]
 final class FooterMetaTest extends KernelTestBase {
 
+  use BeeswaxTestTrait;
+
   /**
    * {@inheritdoc}
    */
-  protected static $modules = ['system', 'cva'];
+  protected static $modules = ['system'];
 
   /**
    * {@inheritdoc}
@@ -28,8 +31,7 @@ final class FooterMetaTest extends KernelTestBase {
   protected function setUp(): void {
     parent::setUp();
     $this->installConfig(['system']);
-    $this->container->get('theme_installer')->install(['beeswax']);
-    $this->config('system.theme')->set('default', 'beeswax')->save();
+    $this->setUpBeeswax();
     $this->container->get('theme.manager')->setActiveTheme(
       $this->container->get('theme.initialization')->initTheme('beeswax'),
     );

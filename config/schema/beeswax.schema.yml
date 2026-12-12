@@ -7,11 +7,12 @@ beeswax.settings:
       label: Color scheme
       constraints:
         Choice:
-          # @see \Drupal\beeswax\Hook\ThemeHooks::themeSettingsFormAlter()
-          # `auto` follows the visitor's device (prefers-color-scheme).
-          - light
-          - dark
-          - auto
+          choices:
+            # @see \Drupal\beeswax\Hook\ThemeHooks::themeSettingsFormAlter()
+            # `auto` follows the visitor's device (prefers-color-scheme).
+            - light
+            - dark
+            - auto
     footer_contact:
       type: string
       requiredKey: false
