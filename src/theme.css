@@ -27,6 +27,8 @@
   --secondary-foreground: var(--bw-ink);
   --border: var(--bw-hairline);
   --input: var(--bw-hairline);
+  /* Focus rings (`ring-ring`, `border-ring`): the solid pine, in both modes. */
+  --ring: var(--bw-accent);
   /* Pine: `--primary` is the solid colour, `--accent` the pale tint. */
   --primary: var(--bw-accent);
   --primary-foreground: #ffffff;
