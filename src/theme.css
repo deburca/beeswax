@@ -149,13 +149,7 @@
    and buttons glares across a whole panel. Redefining the tokens on the panel
    keeps its inverted buttons readable. Screen only, so print is unaffected. */
 @media screen {
-  .dark
-    :is(
-      section.bg-primary,
-      section:has(> .bg-primary.absolute),
-      article.bg-primary,
-      div.bg-primary.relative
-    ) {
+  .dark :is(section.bg-primary, section:has(> .bg-primary.absolute), article.bg-primary, div.bg-primary.relative) {
     --primary: #245240;
     --primary-foreground: #efe9db;
     --bw-ink-muted: #d5ccb8;
@@ -164,44 +158,23 @@
 
   /* Text set to "inverted" is the page colour, which is dark here. */
   .dark
-    :is(
-      section.bg-primary,
-      section:has(> .bg-primary.absolute),
-      article.bg-primary,
-      div.bg-primary.relative
-    )
+    :is(section.bg-primary, section:has(> .bg-primary.absolute), article.bg-primary, div.bg-primary.relative)
     .text-background:not(.bg-foreground) {
     color: var(--primary-foreground);
   }
 
   /* The secondary button on a panel is an outline, so that the filled cream
      button stays the obvious first choice. */
-  .dark
-    :is(
-      section.bg-primary,
-      section:has(> .bg-primary.absolute),
-      article.bg-primary,
-      div.bg-primary.relative
-    )
-    a.bg-accent-foreground.text-accent {
+  .dark :is(section.bg-primary, section:has(> .bg-primary.absolute), article.bg-primary, div.bg-primary.relative) a.bg-accent-foreground.text-accent {
     background-color: transparent;
     border-color: var(--primary-foreground);
     color: var(--primary-foreground);
   }
 
   .dark
-    :is(
-      section.bg-primary,
-      section:has(> .bg-primary.absolute),
-      article.bg-primary,
-      div.bg-primary.relative
-    )
+    :is(section.bg-primary, section:has(> .bg-primary.absolute), article.bg-primary, div.bg-primary.relative)
     a.bg-accent-foreground.text-accent:hover {
-    background-color: color-mix(
-      in oklch,
-      var(--primary-foreground) 12%,
-      transparent
-    );
+    background-color: color-mix(in oklch, var(--primary-foreground) 12%, transparent);
   }
 }
 
